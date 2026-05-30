@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1923">
+<title>FGN System</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f1923;--surface:#16232f;--surface2:#1e2f3d;--surface3:#243545;
+  --border:#2a3f52;--border-strong:#3a5268;
+  --text:#e8eef4;--text2:#8fa8bc;--muted:#5a7a90;
+  --accent:#00c9a7;--accent-dim:#003d32;--accent-light:#00c9a720;
+  --blue:#3b9eff;--blue-dim:#0a2a4a;--blue-light:#3b9eff20;
+  --amber:#f5a623;--amber-dim:#3d2800;--amber-light:#f5a62320;
+  --red:#ff5c5c;--red-dim:#3d0a0a;--red-light:#ff5c5c20;
+  --green:#4cd964;--green-dim:#0a2d10;--green-light:#4cd96420;
+  --purple:#b06aff;--purple-dim:#2a1040;--purple-light:#b06aff20;
+  --font:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+  --r:8px;--r-lg:12px;--r-xl:16px;
+  --nav-h:64px;--top-h:52px;
+}
+
+/* ── LIGHT THEME VARIABLE OVERRIDES ── */
+body.light-theme {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --surface3: #e2e8f0;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #0f172a;
+  --text2: #334155;
+  --muted: #64748b;
+  --accent: #00876f; 
+  --accent-dim: #e6f9f6;
+  --accent-light: #00c9a710;
+  --blue: #1d4ed8; 
+  --blue-dim: #dbeafe;
+  --blue-light: #3b9eff10;
+  --amber: #b45309; 
+  --amber-dim: #fef3c7;
+  --amber-light: #f5a62310;
+  --red: #b91c1c; 
+  --red-dim: #fee2e2;
+  --red-light: #ff5c5c10;
+  --green: #15803d; 
+  --green-dim: #dcfce7;
+  --green-light: #4cd96410;
+  --purple: #6d28d9; 
+  --purple-dim: #f3e8ff;
+  --purple-light: #b06aff10;
+}
+
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;display:flex;flex-direction:column;transition: background-color 0.15s, color 0.15s;}
+
+/* ── SCREENS ── */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.active{display:flex}
+
+/* ── LOGIN ── */
+#scr-login{align-items:center;justify-content:center;padding:24px}
+.login-wrap{width:100%;max-width:380px}
+.login-brand{text-align:center;margin-bottom:32px}
+.login-brand-icon{width:56px;height:56px;border-radius:14px;background:var(--accent-dim);border:1.5px solid var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:22px;color:var(--accent);margin-bottom:12px}
+.login-brand-name{font-family:var(--mono);font-size:18px;font-weight:500;letter-spacing:.08em;color:var(--text)}
+.login-brand-sub{font-size:12px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:28px 24px}
+.login-title{font-size:17px;font-weight:600;margin-bottom:20px}
+.field{margin-bottom:14px}
+.field-label{display:block;font-size:11px;font-weight:500;color:var(--text2);margin-bottom:5px;letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono)}
+.field-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:15px;font-family:var(--font);outline:none;transition:border-color .15s;-webkit-appearance:none}
+.field-input:focus{border-color:var(--accent)}
+.login-err{font-size:12px;color:var(--red);margin-bottom:12px;display:none;padding:8px 12px;background:var(--red-light);border-radius:var(--r);border:1px solid var(--red)}
+.login-err.show{display:block}
+.login-btn{width:100%;padding:13px;background:var(--accent);color:#0a1a14;border:none;border-radius:var(--r);font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;transition:opacity .15s;margin-top:4px;letter-spacing:.02em}
+body.light-theme .login-btn { color: #ffffff; }
+.login-btn:active{opacity:.85}
+
+/* ── TOPBAR ── */
+.topbar{height:var(--top-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;position:relative;z-index:50}
+.topbar-back{width:36px;height:36px;border:1px solid var(--border);border-radius:var(--r);background:none;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0}
+.topbar-title{flex:1;font-size:15px;font-weight:600;font-family:var(--mono)}
+.topbar-sub{font-size:10px;color:var(--muted);margin-top:1px;font-family:var(--mono)}
+.topbar-actions{display:flex;gap:6px}
+.icon-btn{width:36px;height:36px;border:1px solid var(--border);border-radius:var(--r);background:none;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:all .15s;flex-shrink:0}
+.icon-btn:active{background:var(--surface2)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.sync-dot.ok{background:var(--accent)}
+.sync-dot.syncing{background:var(--amber);animation:pulse 1s infinite}
+.sync-dot.err{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{height:var(--nav-h);background:var(--surface);border-top:1px solid var(--border);display:flex;flex-shrink:0;safe-area-inset-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:var(--font);transition:color .15s;padding-bottom:env(safe-area-inset-bottom,0)}
+.nav-item.active{color:var(--accent)}
+.nav-item i{font-size:18px}
+.nav-item span{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-family:var(--mono)}
+.nav-badge{position:relative}
+.nav-badge::after{content:attr(data-count);position:absolute;top:-6px;right:-10px;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;font-family:var(--mono);display:none}
+.nav-badge[data-count]:not([data-count="0"])::after{display:block}
+
+/* ── SCROLL AREA ── */
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.scroll-area::-webkit-scrollbar{width:3px}
+.scroll-area::-webkit-scrollbar-track{background:transparent}
+.scroll-area::-webkit-scrollbar-thumb{background:var(--border)}
+
+/* ── DASHBOARD ── */
+.dash-header{margin-bottom:20px}
+.dash-greeting{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.dash-name{font-size:22px;font-weight:600}
+.dash-role{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:20px;margin-top:6px}
+.role-prod{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue)}
+.role-qc{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber)}
+.role-wh{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
+.role-purchasing{background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple)}
+.role-admin{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent)}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.stat-card:active{background:var(--surface2)}
+.stat-card.c-blue{border-left-color:var(--blue)}
+.stat-card.c-amber{border-left-color:var(--amber)}
+.stat-card.c-accent{border-left-color:var(--accent)}
+.stat-card.c-red{border-left-color:var(--red)}
+.stat-card.c-green{border-left-color:var(--green)}
+.stat-card.c-purple{border-left-color:var(--purple)}
+.stat-val{font-size:28px;font-weight:600;font-family:var(--mono);line-height:1}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:5px;font-family:var(--mono)}
+.stat-icon{font-size:11px;margin-bottom:6px}
+
+/* QUICK ACTIONS */
+.section-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-family:var(--mono);margin-bottom:10px;margin-top:4px}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.action-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;gap:8px}
+.action-card:active{background:var(--surface2);transform:scale(.98)}
+.action-icon{width:36px;height:36px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:16px}
+.action-name{font-size:13px;font-weight:600}
+.action-desc{font-size:11px;color:var(--text2);line-height:1.4}
+
+/* ── LIST ITEMS ── */
+.list-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:10px;cursor:pointer;transition:all .15s;border-left:3px solid var(--border)}
+.list-item:active{background:var(--surface2)}
+.list-item.pending{border-left-color:var(--amber)}
+.list-item.qc-pass{border-left-color:var(--accent)}
+.list-item.qc-flag{border-left-color:var(--red)}
+.list-item.received{border-left-color:var(--green)}
+.list-item-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.list-item-id{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text)}
+.list-item-meta{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.list-item-desc{font-size:13px;font-weight:500;color:var(--text2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.meta-dot{width:3px;height:3px;border-radius:50%;background:var(--border-strong);flex-shrink:0}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;font-family:var(--mono);letter-spacing:.04em;white-space:nowrap}
+.badge-pending{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber)}
+.badge-qc-pass{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent)}
+.badge-qc-flag{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
+.badge-received{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
+.badge-wip{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue)}
+
+/* ── FORM SCREEN ── */
+.form-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:12px}
+.form-section-title{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-family:var(--mono);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-group{margin-bottom:12px}
+.form-group:last-child{margin-bottom:0}
+.form-label{display:block;font-size:11px;font-weight:500;color:var(--text2);margin-bottom:5px;letter-spacing:.04em;font-family:var(--mono)}
+.req{color:var(--red)}
+.form-input,.form-select{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:14px;font-family:var(--font);outline:none;transition:border-color .15s;-webkit-appearance:none}
+.form-input:focus,.form-select:focus{border-color:var(--accent)}
+.form-input.filled{border-color:var(--accent);background:var(--accent-light)}
+.form-input[readonly]{background:var(--surface3);color:var(--text2);border-color:var(--border)}
+.form-select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235a7a90' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.scan-row{display:flex;gap:8px}
+.scan-row .form-input{flex:1}
+.scan-btn{padding:11px 14px;background:var(--blue-dim);border:1.5px solid var(--blue);border-radius:var(--r);color:var(--blue);font-size:13px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;font-family:var(--font);font-weight:500;flex-shrink:0;transition:all .15s}
+.scan-btn:active{opacity:.8}
+
+/* ── QR SCANNER ── */
+#qr-overlay{position:fixed;inset:0;background:#000;z-index:1000;display:none;flex-direction:column}
+#qr-overlay.open{display:flex}
+#qr-video-wrap{flex:1;position:relative;overflow:hidden}
+#qr-video{width:100%;height:100%;object-fit:cover}
+.qr-frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.qr-box{width:240px;height:240px;position:relative}
+.qr-box::before,.qr-box::after{content:'';position:absolute;width:40px;height:40px;border-color:var(--accent);border-style:solid}
+.qr-box::before{top:0;left:0;border-width:3px 0 0 3px;border-radius:4px 0 0 0}
+.qr-box::after{bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 4px 0}
+.qr-box-br{position:absolute;bottom:0;left:0;width:40px;height:40px;border:3px solid var(--accent);border-right:0;border-top:0;border-radius:0 0 0 4px}
+.qr-box-tr{position:absolute;top:0;right:0;width:40px;height:40px;border:3px solid var(--accent);border-left:0;border-bottom:0;border-radius:0 4px 0 0}
+.qr-line{position:absolute;left:4px;right:4px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scanLine 2s infinite linear;top:20px}
+@keyframes scanLine{0%{top:10px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:220px;opacity:0}}
+.qr-hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-family:var(--mono);opacity:.7}
+.qr-top{padding:16px;display:flex;align-items:center;gap:12px;position:absolute;top:0;left:0;right:0;background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent);z-index:2}
+.qr-close{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.qr-title{color:#fff;font-size:14px;font-weight:600;font-family:var(--mono)}
+.qr-manual{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);padding:10px 20px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;color:#fff;font-size:13px;cursor:pointer;font-family:var(--font);white-space:nowrap}
+
+/* ── DETAIL VIEW ── */
+.detail-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:12px}
+.detail-section-title{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-family:var(--mono);margin-bottom:12px}
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
+.detail-row:last-child{border-bottom:none;padding-bottom:0}
+.detail-label{font-size:11px;color:var(--muted);font-family:var(--mono);flex-shrink:0;margin-right:12px}
+.detail-val{font-size:13px;font-weight:500;text-align:right;word-break:break-all}
+.detail-val.mono{font-family:var(--mono)}
+
+/* ── QC STAMP ── */
+.qc-stamp-area{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:20px;margin-bottom:12px}
+.qc-item-preview{background:var(--surface2);border-radius:var(--r-lg);padding:16px;margin-bottom:16px}
+.qc-item-id{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.qc-item-desc{font-size:14px;font-weight:500;margin-bottom:2px}
+.qc-item-meta{font-size:12px;color:var(--muted)}
+.qc-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.qc-btn{padding:18px;border-radius:var(--r-lg);border:2px solid;font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .15s}
+.qc-btn i{font-size:24px}
+.qc-btn-pass{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.qc-btn-pass:active,.qc-btn-pass.selected{background:var(--green);color:#0a1a0a}
+body.light-theme .qc-btn-pass.selected{color:#ffffff}
+.qc-btn-flag{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.qc-btn-flag:active,.qc-btn-flag.selected{background:var(--red);color:#fff}
+.pin-area{margin-top:12px}
+.pin-label{font-size:11px;color:var(--text2);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.pin-input{width:100%;padding:14px;border:2px solid var(--border);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:18px;font-family:var(--mono);text-align:center;letter-spacing:.3em;outline:none;transition:border-color .15s}
+.pin-input:focus{border-color:var(--accent)}
+.pin-submit{width:100%;padding:14px;background:var(--accent);color:#0a1a14;border:none;border-radius:var(--r);font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;margin-top:10px;transition:opacity .15s}
+body.light-theme .pin-submit { color: #ffffff; }
+.pin-submit:active{opacity:.85}
+.pin-submit:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font);transition:all .15s;white-space:nowrap}
+.btn:active{opacity:.8}
+.btn-primary{background:var(--accent);color:#0a1a14;border-color:var(--accent)}
+body.light-theme .btn-primary { color: #ffffff; }
+.btn-ghost{background:none;border-color:var(--border);color:var(--text2)}
+.btn-red{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.btn-green{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.btn-blue{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:8px 14px;font-size:13px}
+
+/* ── STOCK SUMMARY ── */
+.job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:10px}
+.job-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.job-no{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--blue)}
+.job-desc{font-size:13px;color:var(--text2);margin-top:2px}
+.stock-bar-wrap{margin:10px 0}
+.stock-bar-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:var(--mono);margin-bottom:4px}
+.stock-bar-bg{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.stock-bar-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .4s ease}
+.stock-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.stock-stat{background:var(--surface2);border-radius:var(--r);padding:8px;text-align:center}
+.stock-stat-val{font-family:var(--mono);font-size:14px;font-weight:600}
+.stock-stat-lbl{font-size:9px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.var-neg{color:var(--red)}
+.var-pos{color:var(--green)}
+.var-ok{color:var(--accent)}
+
+/* ── SETTINGS ── */
+.settings-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:10px}
+.settings-label{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.user-info-card{display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:16px}
+.user-avatar-lg{width:48px;height:48px;border-radius:50%;background:var(--accent-dim);border:2px solid var(--accent);color:var(--accent);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--mono);flex-shrink:0}
+.user-full-name{font-size:16px;font-weight:600}
+.user-dept{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+
+/* ── TOAST ── */
+#toast-ct{position:fixed;top:calc(var(--top-h) + 8px);left:12px;right:12px;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r-lg);font-size:13px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.4);animation:slideDown .2s ease;pointer-events:all}
+@keyframes slideDown{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+.toast.rem{animation:fadeUp .2s ease forwards}
+@keyframes fadeUp{to{opacity:0;transform:translateY(-8px)}}
+.toast-s{background:var(--green);color:#0a1a0a}
+body.light-theme .toast-s { color: #ffffff; }
+.toast-e{background:var(--red);color:#fff}
+.toast-i{background:var(--blue);color:#fff}
+.toast-w{background:var(--amber);color:#0a0a00}
+body.light-theme .toast-w { color: #ffffff; }
+
+/* ── OFFLINE BANNER ── */
+.offline-banner{background:var(--amber-dim);border-bottom:1px solid var(--amber);color:var(--amber);font-size:11px;font-family:var(--mono);padding:6px 16px;display:none;align-items:center;gap:6px;flex-shrink:0}
+.offline-banner.show{display:flex}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:48px 20px}
+.empty-icon{font-size:36px;color:var(--muted);margin-bottom:12px}
+.empty-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:800;display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:85vh;overflow-y:auto;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:16px}
+
+/* ── MISC ── */
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0}
+.text-muted{color:var(--muted)}
+.text-accent{color:var(--accent)}
+.text-mono{font-family:var(--mono)}
+.no-results{text-align:center;padding:24px;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.color-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.2);vertical-align:middle;margin-right:4px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:10px 14px;margin-bottom:14px}
+.search-bar i{color:var(--muted);font-size:13px}
+.search-bar input{flex:1;background:none;border:none;color:var(--text);font-size:14px;font-family:var(--font);outline:none}
+.search-bar input::placeholder{color:var(--muted)}
+.filter-chips{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.filter-chips::-webkit-scrollbar{display:none}
+.chip{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;font-family:var(--mono);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s}
+.chip.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+/* ── PRINT ── */
+@media print{body{background:#fff;color:#000}.topbar,.bottom-nav,.offline-banner{display:none!important}.screen{position:static;display:block!important;overflow:visible}}
+</style>
+</head>
+<body>
+<div id="toast-ct"></div>
+
+<!-- QR SCANNER OVERLAY -->
+<div id="qr-overlay">
+  <div class="qr-top">
+    <button class="qr-close" onclick="closeQR()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="qr-title" id="qr-title">Scan QR Code</div>
+  </div>
+  <div id="qr-video-wrap">
+    <video id="qr-video" playsinline autoplay muted></video>
+    <div class="qr-frame">
+      <div class="qr-box">
+        <div class="qr-box-br"></div>
+        <div class="qr-box-tr"></div>
+        <div class="qr-line"></div>
+      </div>
+    </div>
+    <div class="qr-hint">Point camera at QR code</div>
+  </div>
+  <button class="qr-manual" onclick="manualQREntry()">Enter manually instead</button>
+</div>
+
+<!-- MODAL: CONFIRM -->
+<div class="modal-overlay" id="m-confirm">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="conf-title"></div>
+    <div id="conf-body" style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:20px"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-full" id="conf-ok"></button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('m-confirm')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SETTINGS URL -->
+<div class="modal-overlay" id="m-settings">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title"><i class="fa-solid fa-gear" style="color:var(--accent)"></i> Settings</div>
+    <div class="settings-label">Google Sheets Apps Script URL</div>
+    <input type="url" class="form-input" id="sheets-url-input" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:10px;font-size:12px;font-family:var(--mono)">
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button class="btn btn-primary btn-sm" onclick="saveSheetsUrl()" style="flex:1">Save</button>
+      <button class="btn btn-ghost btn-sm" onclick="testSheetsConn()" style="flex:1">Test</button>
+    </div>
+    <div class="divider"></div>
+    <div class="settings-label" style="margin-top:12px">Sync</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button class="btn btn-ghost btn-sm" onclick="forcePush()" style="flex:1"><i class="fa-solid fa-arrow-up"></i> Push</button>
+      <button class="btn btn-ghost btn-sm" onclick="forcePull()" style="flex:1"><i class="fa-solid fa-arrow-down"></i> Pull</button>
+    </div>
+    <button class="btn btn-ghost btn-full" onclick="closeModal('m-settings')">Close</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SCREENS ═══════════════ -->
+
+<!-- LOGIN -->
+<div class="screen active" id="scr-login">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="login-brand-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+      <div class="login-brand-name">FGN / SYS</div>
+      <div class="login-brand-sub">Finished Goods Transfer</div>
+    </div>
+    <div class="login-card">
+      <div class="login-title">Sign In</div>
+      <div class="field">
+        <label class="field-label">Username</label>
+        <input class="field-input" id="login-user" placeholder="Enter username" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" id="login-pass" placeholder="Enter password">
+      </div>
+      <div class="login-err" id="login-err">Incorrect username or password.</div>
+      <button class="login-btn" onclick="doLogin()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="scr-app">
+  <div class="offline-banner" id="offline-banner"><i class="fa-solid fa-wifi-slash" style="font-size:11px"></i> Offline — changes queued</div>
+  <div class="topbar" id="main-topbar">
+    <div style="flex:1">
+      <div class="topbar-title" id="topbar-title">FGN / SYS</div>
+      <div class="topbar-sub" id="topbar-sub"></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="sync-dot" id="sync-dot"></div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
+      <button class="icon-btn" onclick="openModal('m-settings')" title="Settings"><i class="fa-solid fa-gear"></i></button>
+      <button class="icon-btn" onclick="doLogout()" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </div>
+  </div>
+
+  <!-- VIEWS -->
+  <div id="view-dash" class="scroll-area" style="display:none"></div>
+  <div id="view-list" class="scroll-area" style="display:none"></div>
+  <div id="view-stock" class="scroll-area" style="display:none"></div>
+
+  <div class="bottom-nav" id="bottom-nav">
+    <button class="nav-item active" data-tab="dash" onclick="switchTab('dash')">
+      <i class="fa-solid fa-house"></i><span>Home</span>
+    </button>
+    <button class="nav-item" data-tab="list" onclick="switchTab('list')">
+      <i class="fa-solid fa-list-check nav-badge" id="nav-badge-list" data-count="0"></i><span>FGN</span>
+    </button>
+    <button class="nav-item" data-tab="stock" onclick="switchTab('stock')">
+      <i class="fa-solid fa-chart-bar"></i><span>Stock</span>
+    </button>
+  </div>
+</div>
+
+<!-- NEW FGN SCREEN -->
+<div class="screen" id="scr-new-fgn">
+  <div class="topbar">
+    <button class="topbar-back" onclick="showApp()"><i class="fa-solid fa-arrow-left"></i></button>
+    <div style="flex:1"><div class="topbar-title">New FGN</div><div class="topbar-sub" id="new-fgn-sub">Fill in or scan QR</div></div>
+    <button class="icon-btn" onclick="resetFGNForm()" title="Reset"><i class="fa-solid fa-rotate-left"></i></button>
+  </div>
+  <div class="scroll-area">
+    <!-- SCAN SECTION -->
+    <div class="form-section">
+      <div class="form-section-title"><i class="fa-solid fa-qrcode" style="color:var(--blue)"></i> QR Scan (Optional)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="scan-btn btn-full" onclick="startQR('carton')" style="justify-content:center;flex-direction:column;height:64px;gap:4px">
+          <i class="fa-solid fa-box" style="font-size:18px"></i>
+          <span style="font-size:11px">Carton QR</span>
+        </button>
+        <button class="scan-btn btn-full" onclick="startQR('jobsheet')" style="justify-content:center;flex-direction:column;height:64px;gap:4px;background:var(--accent-dim);border-color:var(--accent);color:var(--accent)">
+          <i class="fa-solid fa-file-lines" style="font-size:18px"></i>
+          <span style="font-size:11px">Jobsheet QR</span>
+        </button>
+      </div>
+      <div id="scan-status" style="margin-top:8px;font-size:11px;color:var(--muted);font-family:var(--mono);text-align:center"></div>
+    </div>
+
+    <!-- JOB INFO -->
+    <div class="form-section">
+      <div class="form-section-title"><i class="fa-solid fa-briefcase" style="color:var(--accent)"></i> Job Information</div>
+      <div class="form-group">
+        <label class="form-label">Job Order No <span class="req">*</span></label>
+        <input class="form-input" id="f-jobno" placeholder="WJ-001" style="font-family:var(--mono)">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Job Type <span class="req">*</span></label>
+          <select class="form-select" id="f-jobtype">
+            <option value="">— Select —</option>
+            <option value="Laser">Laser</option>
+            <option value="HS">HS</option>
+            <option value="Tri">Tri</option>
+            <option value="Packing">Packing</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lot No</label>
+          <input class="form-input" id="f-lotno" placeholder="L2024-001" style="font-family:var(--mono)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Customer Name</label>
+        <input class="form-input" id="f-customer" placeholder="Customer name">
+      </div>
+    </div>
+
+    <!-- ITEM INFO -->
+    <div class="form-section">
+      <div class="form-section-title"><i class="fa-solid fa-tag" style="color:var(--amber)"></i> Item Details</div>
+      <div class="form-group">
+        <label class="form-label">Description <span class="req">*</span></label>
+        <input class="form-input" id="f-desc" placeholder="Item description" list="dl-desc">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Color</label>
+          <input class="form-input" id="f-color" placeholder="e.g. RED" list="dl-color">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qty <span class="req">*</span></label>
+          <input class="form-input" id="f-qty" type="number" placeholder="0" min="0" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Marking</label>
+        <input class="form-input" id="f-marking" placeholder="Marking / part number">
+      </div>
+    </div>
+
+    <!-- S/N & BOX -->
+    <div class="form-section">
+      <div class="form-section-title"><i class="fa-solid fa-barcode" style="color:var(--purple)"></i> Serial & Box</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">S/N From</label>
+          <input class="form-input" id="f-snfrom" placeholder="SN-00001" style="font-family:var(--mono)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">S/N To</label>
+          <input class="form-input" id="f-snto" placeholder="SN-00100" style="font-family:var(--mono)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Box No (optional)</label>
+        <input class="form-input" id="f-boxno" placeholder="B-001" style="font-family:var(--mono)">
+      </div>
+    </div>
+
+    <!-- REMARKS -->
+    <div class="form-section">
+      <div class="form-section-title"><i class="fa-solid fa-note-sticky" style="color:var(--muted)"></i> Remarks</div>
+      <div class="form-group" style="margin-bottom:0">
+        <input class="form-input" id="f-remarks" placeholder="Optional remarks">
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="submitFGN()" style="margin-bottom:24px;padding:15px">
+      <i class="fa-solid fa-paper-plane"></i> Submit FGN
+    </button>
+  </div>
+</div>
+
+<!-- FGN DETAIL SCREEN -->
+<div class="screen" id="scr-detail">
+  <div class="topbar">
+    <button class="topbar-back" id="detail-back-btn" onclick="showApp()"><i class="fa-solid fa-arrow-left"></i></button>
+    <div style="flex:1">
+      <div class="topbar-title" id="detail-fgn-id">FGN Detail</div>
+      <div class="topbar-sub" id="detail-fgn-status"></div>
+    </div>
+    <button class="icon-btn" onclick="printDetail()" title="Print"><i class="fa-solid fa-print"></i></button>
+  </div>
+  <div class="scroll-area" id="detail-content"></div>
+</div>
+
+<!-- DATALISTS -->
+<datalist id="dl-desc">
+  <option value="ALPHA SEAL 300 NTO"><option value="ALPHA SEAL 300 TO"><option value="BYNOSEAL 250 NTO"><option value="BYNOSEAL 300 NTO"><option value="EPIC SEAL 250 NTO"><option value="EPIC SEAL 350 NTO"><option value="GALAX SEAL 350 NTO"><option value="SKYSEAL 300 NTO"><option value="SKYSEAL 300 TO"><option value="TWISEAL 02 BODY"><option value="TWISEAL 02 CORE"><option value="SNAPSEAL"><option value="NOVASEAL 300"><option value="TOTESEAL 02"><option value="TOTESEAL 03"><option value="SDL 300 NTO"><option value="SDL 300 TO"><option value="TROSEAL 220 NTO"><option value="TROSEAL 270 NTO"><option value="PYLON SEAL 250 NTO"><option value="POSSEAL 300 NTO"><option value="SLICKSEAL 300 NTO">
+</datalist>
+<datalist id="dl-color">
+  <option value="BLACK"><option value="WHITE"><option value="RED"><option value="BLUE"><option value="GREEN"><option value="YELLOW"><option value="ORANGE"><option value="GREY"><option value="L.BLUE"><option value="L.GREEN"><option value="L.GREY"><option value="DARK BLUE"><option value="NAVY BLUE"><option value="TRANS."><option value="SILVER"><option value="GOLD"><option value="BROWN"><option value="IVORY"><option value="PEACH">
+</datalist>
+
+<script>
+/* ══════════════════════════════
+   DATA & STORAGE
+══════════════════════════════ */
+var fgns = JSON.parse(localStorage.getItem('fgn_records') || '[]');
+var fgnCounter = parseInt(localStorage.getItem('fgn_counter')) || 42000;
+var sheetsUrl = localStorage.getItem('fgn_sheets_url') || '';
+var currentUser = null;
+var currentTab = 'dash';
+var listFilter = 'all';
+var qrStream = null;
+var qrTarget = null;
+var qrScanInterval = null;
+
+/* ══ USERS ══ */
+var USERS = [
+  {username:'AKMA',    password:'1306',    role:'admin',      displayName:'Akma',      dept:'Admin'},
+  {username:'ADMIN',   password:'WESGLOW', role:'admin',      displayName:'Admin',     dept:'Admin'},
+  {username:'PHYO',    password:'1234',    role:'prod',       displayName:'Phyo',      dept:'Production'},
+  {username:'PURCHASING',password:'1111',  role:'purchasing', displayName:'Purchasing',dept:'Purchasing'},
+  {username:'QC1',     password:'2222',    role:'qc',         displayName:'QC Officer 1',dept:'QC'},
+  {username:'QC2',     password:'3333',    role:'qc',         displayName:'QC Officer 2',dept:'QC'},
+];
+
+/* QC users list for PIN verification */
+var QC_USERS = USERS.filter(function(u){return u.role==='qc'||u.role==='admin'});
+
+function save(){localStorage.setItem('fgn_records',JSON.stringify(fgns));localStorage.setItem('fgn_counter',String(fgnCounter))}
+function genFGN(){fgnCounter++;save();return'FGN-'+String(fgnCounter).padStart(5,'0')}
+function findFGN(id){return fgns.find(function(x){return x.id===id})}
+function fmtDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric'})}
+function fmtDT(d){if(!d)return'—';var dt=new Date(d);return fmtDate(d)+' '+dt.toTimeString().slice(0,5)}
+function isReadOnly(){return currentUser&&(currentUser.role==='purchasing')}
+function canCreateFGN(){return currentUser&&(currentUser.role==='prod'||currentUser.role==='admin')}
+function canQC(){return currentUser&&(currentUser.role==='qc'||currentUser.role==='admin')}
+function canReceive(){return currentUser&&(currentUser.role==='wh'||currentUser.role==='admin'||currentUser.role==='qc')}
+
+/* ══ TOAST ══ */
+function toast(msg,t){t=t||'i';var icons={s:'fa-circle-check',e:'fa-circle-xmark',i:'fa-circle-info',w:'fa-triangle-exclamation'};var ct=document.getElementById('toast-ct');var el=document.createElement('div');el.className='toast toast-'+t;el.innerHTML='<i class="fa-solid '+(icons[t]||icons.i)+'"></i><span>'+msg+'</span>';ct.appendChild(el);setTimeout(function(){el.classList.add('rem');setTimeout(function(){el.remove()},200)},3000)}
+
+/* ══ MODAL ══ */
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function showConf(title,body,btnTxt,btnCls,onOk){
+  document.getElementById('conf-title').innerHTML=title;
+  document.getElementById('conf-body').innerHTML=body;
+  var old=document.getElementById('conf-ok');var nb=old.cloneNode(false);
+  nb.id='conf-ok';nb.className='btn btn-full '+(btnCls||'btn-primary');nb.textContent=btnTxt||'Confirm';
+  nb.addEventListener('click',onOk);old.parentNode.replaceChild(nb,old);
+  openModal('m-confirm');
+}
+
+/* ── VISUAL THEMING (LIGHT & DARK PREFERENCES) ── */
+function initTheme() {
+  const theme = localStorage.getItem('theme') || 'dark';
+  if (theme === 'light') {
+    document.body.classList.add('light-theme');
+    document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+  } else {
+    document.body.classList.remove('light-theme');
+    document.getElementById('theme-icon').className = 'fa-solid fa-moon';
+  }
+}
+
+function toggleTheme() {
+  if (document.body.classList.contains('light-theme')) {
+    document.body.classList.remove('light-theme');
+    localStorage.setItem('theme', 'dark');
+    document.getElementById('theme-icon').className = 'fa-solid fa-moon';
+    toast('Switched to Dark Mode', 'i');
+  } else {
+    document.body.classList.add('light-theme');
+    localStorage.setItem('theme', 'light');
+    document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+    toast('Switched to Light Mode', 'i');
+  }
+}
+
+/* ══ AUTH ══ */
+function doLogin(){
+  var u=document.getElementById('login-user').value.trim().toUpperCase();
+  var p=document.getElementById('login-pass').value.trim();
+  var errEl=document.getElementById('login-err');
+  var match=USERS.find(function(x){return x.username===u&&x.password===p});
+  if(!match){errEl.classList.add('show');document.getElementById('login-pass').value='';return}
+  errEl.classList.remove('show');currentUser=match;
+  sessionStorage.setItem('fgn_session',JSON.stringify(match));
+  applyLogin();
+}
+function applyLogin(){
+  if(!currentUser)return;
+  showScreen('scr-app');
+  document.getElementById('topbar-sub').textContent=currentUser.displayName+' · '+currentUser.dept;
+  document.getElementById('sheets-url-input').value=sheetsUrl;
+  
+  var tabs=document.querySelectorAll('.nav-item');
+  if(sheetsUrl){setSyncState('syncing');_pull(true);startAutoSync()}else{setSyncState('none')}
+  switchTab('dash');
+}
+function doLogout(){
+  currentUser=null;sessionStorage.removeItem('fgn_session');
+  if(autoInterval)clearInterval(autoInterval);
+  stopQR();
+  showScreen('scr-login');
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+
+/* ══ SCREENS ══ */
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});document.getElementById(id).classList.add('active')}
+function showApp(){showScreen('scr-app');renderCurrentTab()}
+function showNewFGN(){if(!canCreateFGN()){toast('Production staff only.','e');return}showScreen('scr-new-fgn');document.getElementById('new-fgn-sub').textContent='Created by '+currentUser.displayName}
+function showDetail(id){
+  var r=findFGN(id);if(!r)return;
+  document.getElementById('detail-fgn-id').textContent=r.id;
+  document.getElementById('detail-fgn-status').textContent=statusLabel(r.status);
+  renderDetail(r);
+  showScreen('scr-detail');
+}
+
+/* ══ TABS ══ */
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.nav-item').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});
+  ['dash','list','stock'].forEach(function(t){document.getElementById('view-'+t).style.display=t===tab?'block':'none'});
+  var titles={dash:'FGN / SYS',list:'FGN Records',stock:'Stock Summary'};
+  document.getElementById('topbar-title').textContent=titles[tab]||'FGN / SYS';
+  renderCurrentTab();
+}
+function renderCurrentTab(){if(currentTab==='dash')renderDash();else if(currentTab==='list')renderList();else if(currentTab==='stock')renderStock()}
+
+/* ══ STATUS HELPERS ══ */
+function statusLabel(s){return{pending:'Pending QC',qc_pass:'QC Pass',qc_flag:'QC Flagged',received:'WH Received'}[s]||s}
+function statusBadge(s){var m={pending:'badge-pending',qc_pass:'badge-qc-pass',qc_flag:'badge-qc-flag',received:'badge-received'};return'<span class="badge '+(m[s]||'badge-pending')+'">'+statusLabel(s)+'</span>'}
+
+/* ══ RENDER DASHBOARD ══ */
+function renderDash(){
+  var c=document.getElementById('view-dash');
+  var pending=fgns.filter(function(f){return f.status==='pending'}).length;
+  var qcpass=fgns.filter(function(f){return f.status==='qc_pass'}).length;
+  var received=fgns.filter(function(f){return f.status==='received'}).length;
+  var flagged=fgns.filter(function(f){return f.status==='qc_flag'}).length;
+  var roleClass={admin:'role-admin',prod:'role-prod',qc:'role-qc',wh:'role-wh',purchasing:'role-purchasing'}[currentUser.role]||'role-admin';
+  var roleName={admin:'Admin',prod:'Production',qc:'QC',wh:'Warehouse',purchasing:'Purchasing'}[currentUser.role]||'';
+
+  var html='<div class="dash-header">';
+  html+='<div class="dash-greeting">Good day</div>';
+  html+='<div class="dash-name">'+currentUser.displayName+'</div>';
+  html+='<div class="dash-role '+roleClass+'"><i class="fa-solid fa-circle-dot" style="font-size:7px"></i>'+roleName+'</div>';
+  html+='</div>';
+
+  // STAT GRID
+  html+='<div class="stat-grid">';
+  html+='<div class="stat-card c-amber" onclick="switchTab(\'list\');listFilter=\'pending\';renderList()"><div class="stat-icon" style="color:var(--amber)"><i class="fa-solid fa-hourglass-half"></i></div><div class="stat-val" style="color:var(--amber)">'+pending+'</div><div class="stat-lbl">Pending QC</div></div>';
+  html+='<div class="stat-card c-accent" onclick="switchTab(\'list\');listFilter=\'qc_pass\';renderList()"><div class="stat-icon" style="color:var(--accent)"><i class="fa-solid fa-circle-check"></i></div><div class="stat-val" style="color:var(--accent)">'+qcpass+'</div><div class="stat-lbl">QC Passed</div></div>';
+  html+='<div class="stat-card c-green" onclick="switchTab(\'list\');listFilter=\'received\';renderList()"><div class="stat-icon" style="color:var(--green)"><i class="fa-solid fa-warehouse"></i></div><div class="stat-val" style="color:var(--green)">'+received+'</div><div class="stat-lbl">WH Received</div></div>';
+  html+='<div class="stat-card c-red" onclick="switchTab(\'list\');listFilter=\'qc_flag\';renderList()"><div class="stat-icon" style="color:var(--red)"><i class="fa-solid fa-flag"></i></div><div class="stat-val" style="color:var(--red)">'+flagged+'</div><div class="stat-lbl">Flagged</div></div>';
+  html+='</div>';
+
+  // QUICK ACTIONS based on role
+  html+='<div class="section-title">Quick Actions</div>';
+  html+='<div class="action-grid">';
+  if(canCreateFGN()){
+    html+='<div class="action-card" onclick="showNewFGN()"><div class="action-icon" style="background:var(--accent-dim);color:var(--accent)"><i class="fa-solid fa-plus"></i></div><div class="action-name">New FGN</div><div class="action-desc">Create finished goods transfer</div></div>';
+  }
+  if(canQC()&&pending>0){
+    html+='<div class="action-card" onclick="switchTab(\'list\');listFilter=\'pending\';renderList()"><div class="action-icon" style="background:var(--amber-dim);color:var(--amber)"><i class="fa-solid fa-stamp"></i></div><div class="action-name">QC Stamp</div><div class="action-desc">'+pending+' item(s) waiting</div></div>';
+  }
+  if(qcpass>0){
+    html+='<div class="action-card" onclick="switchTab(\'list\');listFilter=\'qc_pass\';renderList()"><div class="action-icon" style="background:var(--green-dim);color:var(--green)"><i class="fa-solid fa-box-open"></i></div><div class="action-name">WH Receive</div><div class="action-desc">'+qcpass+' ready to receive</div></div>';
+  }
+  html+='<div class="action-card" onclick="switchTab(\'stock\')"><div class="action-icon" style="background:var(--blue-dim);color:var(--blue)"><i class="fa-solid fa-chart-bar"></i></div><div class="action-name">Stock View</div><div class="action-desc">Job order summary</div></div>';
+  html+='</div>';
+
+  // RECENT FGNs
+  var recent=fgns.slice(0,5);
+  if(recent.length){
+    html+='<div class="section-title">Recent FGN</div>';
+    recent.forEach(function(f){html+=renderListItem(f)});
+  }
+  c.innerHTML=html;
+}
+
+/* ══ RENDER LIST ══ */
+function renderList(){
+  var c=document.getElementById('view-list');
+  var searchQ='';
+
+  // Filter chips
+  var chips=[
+    {key:'all',label:'All'},
+    {key:'pending',label:'Pending QC'},
+    {key:'qc_pass',label:'QC Pass'},
+    {key:'qc_flag',label:'Flagged'},
+    {key:'received',label:'Received'},
+  ];
+
+  var html='<div class="search-bar"><i class="fa-solid fa-magnifying-glass"></i><input id="list-search" placeholder="Search FGN, Job, Customer…" oninput="filterAndRenderList()" autocomplete="off"></div>';
+  html+='<div class="filter-chips">';
+  chips.forEach(function(ch){html+='<div class="chip'+(listFilter===ch.key?' active':'')+'" onclick="listFilter=\''+ch.key+'\';renderList()">'+ch.label+'</div>'});
+  html+='</div>';
+  html+='<div id="list-items"></div>';
+  c.innerHTML=html;
+  filterAndRenderList();
+}
+function filterAndRenderList(){
+  var q=(document.getElementById('list-search')||{value:''}).value.toLowerCase().trim();
+  var filtered=fgns.filter(function(f){
+    if(listFilter!=='all'&&f.status!==listFilter)return false;
+    if(!q)return true;
+    return(f.id+f.jobNo+f.customer+f.description+f.color+f.lotNo).toLowerCase().includes(q);
+  });
+  var el=document.getElementById('list-items');
+  if(!el)return;
+  if(!filtered.length){el.innerHTML='<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-box-open"></i></div><div class="empty-title">No FGN records</div><div class="empty-sub">'+( listFilter==='all'?'No records yet':'No records with this filter')+'</div></div>';return}
+  el.innerHTML=filtered.map(renderListItem).join('');
+  
+  var pendingCount=fgns.filter(function(f){return f.status==='pending'}).length;
+  var badge=document.getElementById('nav-badge-list');
+  if(badge){badge.dataset.count=pendingCount}
+}
+function renderListItem(f){
+  var statusCls={pending:'pending',qc_pass:'qc-pass',qc_flag:'qc-flag',received:'received'}[f.status]||'';
+  return'<div class="list-item '+statusCls+'" onclick="showDetail(\''+f.id+'\')">'+
+    '<div class="list-item-head">'+
+      '<div><div class="list-item-id">'+f.id+'</div>'+
+        '<div class="list-item-meta"><span style="font-family:var(--mono);color:var(--blue)">'+f.jobNo+'</span><span class="meta-dot"></span><span>'+f.jobType+'</span><span class="meta-dot"></span><span>'+fmtDate(f.createdAt)+'</span></div>'+
+      '</div>'+
+      statusBadge(f.status)+
+    '</div>'+
+    '<div class="list-item-desc">'+f.description+(f.color?' · <span style="color:var(--muted)">'+f.color+'</span>':'')+'</div>'+
+    '<div class="list-item-footer">'+
+      '<span style="font-size:12px;color:var(--muted)"><i class="fa-regular fa-user" style="font-size:10px"></i> '+f.createdBy+'</span>'+
+      '<span style="font-family:var(--mono);font-size:12px;color:var(--accent)">Qty: '+f.qty+'</span>'+
+    '</div>'+
+  '</div>';
+}
+
+/* ══ RENDER DETAIL ══ */
+function renderDetail(r){
+  var c=document.getElementById('detail-content');
+  var html='';
+
+  // Status banner
+  var bannerColors={pending:['var(--amber-dim)','var(--amber)'],qc_pass:['var(--accent-dim)','var(--accent)'],qc_flag:['var(--red-dim)','var(--red)'],received:['var(--green-dim)','var(--green)']};
+  var bc=bannerColors[r.status]||bannerColors.pending;
+  html+='<div style="background:'+bc[0]+';border:1px solid '+bc[1]+';border-radius:var(--r-lg);padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:10px">';
+  html+='<div style="font-size:22px;color:'+bc[1]+'">';
+  var icons={pending:'fa-hourglass-half',qc_pass:'fa-circle-check',qc_flag:'fa-flag',received:'fa-warehouse'};
+  html+='<i class="fa-solid '+(icons[r.status]||'fa-circle')+'"></i></div>';
+  html+='<div><div style="font-size:15px;font-weight:600;color:'+bc[1]+'">'+statusLabel(r.status)+'</div>';
+  if(r.qcBy)html+='<div style="font-size:11px;color:var(--muted);font-family:var(--mono)">QC by '+r.qcBy+' · '+fmtDT(r.qcAt)+'</div>';
+  if(r.receivedBy)html+='<div style="font-size:11px;color:var(--muted);font-family:var(--mono)">Received by '+r.receivedBy+' · '+fmtDT(r.receivedAt)+'</div>';
+  html+='</div></div>';
+
+  // Job info
+  html+='<div class="detail-section"><div class="detail-section-title"><i class="fa-solid fa-briefcase" style="color:var(--accent)"></i> Job Information</div>';
+  var rows=[['FGN No',r.id],['Job Order No',r.jobNo],['Job Type',r.jobType],['Lot No',r.lotNo||'—'],['Customer',r.customer||'—']];
+  rows.forEach(function(row){html+='<div class="detail-row"><span class="detail-label">'+row[0]+'</span><span class="detail-val mono">'+row[1]+'</span></div>'});
+  html+='</div>';
+
+  // Item info
+  html+='<div class="detail-section"><div class="detail-section-title"><i class="fa-solid fa-tag" style="color:var(--amber)"></i> Item Details</div>';
+  var rows2=[['Description',r.description],['Color',r.color||'—'],['Qty','<span style="font-family:var(--mono);font-size:16px;font-weight:600;color:var(--accent)">'+r.qty+'</span>'],['Marking',r.marking||'—']];
+  rows2.forEach(function(row){html+='<div class="detail-row"><span class="detail-label">'+row[0]+'</span><span class="detail-val">'+row[1]+'</span></div>'});
+  html+='</div>';
+
+  // S/N & Box
+  html+='<div class="detail-section"><div class="detail-section-title"><i class="fa-solid fa-barcode" style="color:var(--purple)"></i> Serial & Box</div>';
+  var rows3=[['S/N From',r.snFrom||'—'],['S/N To',r.snTo||'—'],['Box No',r.boxNo||'—']];
+  rows3.forEach(function(row){html+='<div class="detail-row"><span class="detail-label">'+row[0]+'</span><span class="detail-val mono">'+row[1]+'</span></div>'});
+  html+='</div>';
+
+  // Remarks + Created by
+  if(r.remarks||r.createdBy){
+    html+='<div class="detail-section"><div class="detail-section-title"><i class="fa-solid fa-info-circle" style="color:var(--muted)"></i> Other</div>';
+    if(r.remarks)html+='<div class="detail-row"><span class="detail-label">Remarks</span><span class="detail-val">'+r.remarks+'</span></div>';
+    html+='<div class="detail-row"><span class="detail-label">Created By</span><span class="detail-val">'+r.createdBy+'</span></div>';
+    html+='<div class="detail-row"><span class="detail-label">Created At</span><span class="detail-val mono">'+fmtDT(r.createdAt)+'</span></div>';
+    html+='</div>';
+  }
+
+  // QC FLAG REMARKS
+  if(r.status==='qc_flag'&&r.qcRemarks){
+    html+='<div style="background:var(--red-dim);border:1px solid var(--red);border-radius:var(--r-lg);padding:14px;margin-bottom:12px">';
+    html+='<div style="font-size:11px;color:var(--red);font-family:var(--mono);font-weight:600;margin-bottom:6px">QC FLAG REASON</div>';
+    html+='<div style="font-size:14px;color:var(--text)">'+r.qcRemarks+'</div></div>';
+  }
+
+  // ACTIONS
+  html+='<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px">';
+  if(r.status==='pending'&&canQC()){
+    html+='<div id="qc-stamp-section">'+renderQCStamp(r)+'</div>';
+  }
+  if(r.status==='qc_pass'&&!isReadOnly()){
+    html+='<button class="btn btn-green btn-full" onclick="markReceived(\''+r.id+'\')"><i class="fa-solid fa-warehouse"></i> Mark as WH Received</button>';
+  }
+  if((currentUser.role==='admin'||currentUser.role==='prod')&&r.status==='pending'){
+    html+='<button class="btn btn-ghost btn-full" onclick="deleteFGN(\''+r.id+'\')"><i class="fa-solid fa-trash" style="color:var(--red)"></i> Delete FGN</button>';
+  }
+  html+='</div>';
+
+  c.innerHTML=html;
+}
+
+/* ══ QC STAMP UI ══ */
+function renderQCStamp(r){
+  return'<div class="qc-stamp-area">'+
+    '<div style="font-size:11px;font-family:var(--mono);color:var(--amber);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px"><i class="fa-solid fa-stamp"></i> QC Verification</div>'+
+    '<div class="qc-item-preview">'+
+      '<div class="qc-item-id">'+r.id+' · '+r.jobNo+'</div>'+
+      '<div class="qc-item-desc">'+r.description+'</div>'+
+      '<div class="qc-item-meta">'+r.color+' · Qty: '+r.qty+''+( r.snFrom?' · SN: '+r.snFrom+' ~ '+r.snTo:'')+'</div>'+
+    '</div>'+
+    '<div class="qc-actions">'+
+      '<button class="qc-btn qc-btn-pass" id="qc-pass-btn" onclick="selectQCResult(\'pass\')"><i class="fa-solid fa-check"></i>PASS</button>'+
+      '<button class="qc-btn qc-btn-flag" id="qc-flag-btn" onclick="selectQCResult(\'flag\')"><i class="fa-solid fa-flag"></i>FLAG</button>'+
+    '</div>'+
+    '<div id="qc-flag-remark-wrap" style="display:none;margin-bottom:10px">'+
+      '<div class="form-label" style="margin-bottom:5px">Flag Reason <span class="req">*</span></div>'+
+      '<input class="form-input" id="qc-flag-remark" placeholder="Describe the issue…">'+
+    '</div>'+
+    '<div class="pin-area">'+
+      '<div class="pin-label">Enter Your QC PIN to Confirm</div>'+
+      '<input class="pin-input" type="password" id="qc-pin" placeholder="••••" maxlength="8" inputmode="numeric">'+
+      '<button class="pin-submit" id="qc-submit-btn" onclick="submitQC(\''+r.id+'\')" disabled>Confirm Stamp</button>'+
+    '</div>'+
+  '</div>';
+}
+var qcResult=null;
+function selectQCResult(res){
+  qcResult=res;
+  document.getElementById('qc-pass-btn').classList.toggle('selected',res==='pass');
+  document.getElementById('qc-flag-btn').classList.toggle('selected',res==='flag');
+  var flagWrap=document.getElementById('qc-flag-remark-wrap');
+  if(flagWrap)flagWrap.style.display=res==='flag'?'block':'none';
+  var btn=document.getElementById('qc-submit-btn');
+  if(btn)btn.disabled=false;
+}
+function submitQC(id){
+  var pin=document.getElementById('qc-pin').value.trim();
+  if(!qcResult){toast('Select Pass or Flag first.','e');return}
+  if(!pin){toast('Enter your QC PIN.','e');return}
+  var qcUser=QC_USERS.find(function(u){return u.password===pin});
+  if(!qcUser){toast('Incorrect PIN.','e');return}
+  var flagRemark='';
+  if(qcResult==='flag'){
+    flagRemark=(document.getElementById('qc-flag-remark')||{value:''}).value.trim();
+    if(!flagRemark){toast('Please enter a flag reason.','e');return}
+  }
+  var r=findFGN(id);if(!r)return;
+  var now=new Date().toISOString();
+  r.status=qcResult==='pass'?'qc_pass':'qc_flag';
+  r.qcBy=qcUser.displayName;
+  r.qcAt=now;
+  r.qcRemarks=flagRemark;
+  r.updatedAt=now;
+  autoSave();
+  qcResult=null;
+  toast(id+' '+(r.status==='qc_pass'?'QC Passed ✓':'Flagged ⚑')+' by '+qcUser.displayName,'s');
+  renderDetail(r);
+  renderCurrentTab();
+}
+
+/* ══ RECEIVE ══ */
+function markReceived(id){
+  showConf('<i class="fa-solid fa-warehouse" style="color:var(--green)"></i> Mark as Received',
+    'Confirm WH has received <strong>'+id+'</strong>?','Confirm Received','btn-green',
+    function(){
+      var r=findFGN(id);if(!r)return;
+      var now=new Date().toISOString();
+      r.status='received';r.receivedBy=currentUser.displayName;r.receivedAt=now;r.updatedAt=now;
+      autoSave();closeModal('m-confirm');
+      toast(id+' received by WH.','s');
+      renderDetail(r);renderCurrentTab();
+    });
+}
+
+/* ══ DELETE ══ */
+function deleteFGN(id){
+  showConf('<i class="fa-solid fa-trash" style="color:var(--red)"></i> Delete FGN',
+    'Permanently delete <strong>'+id+'</strong>? Cannot be undone.','Delete','btn-red',
+    function(){
+      fgns=fgns.filter(function(f){return f.id!==id});
+      autoSave();closeModal('m-confirm');showApp();
+      toast(id+' deleted.','w');
+    });
+}
+
+/* ══ STOCK SUMMARY ══ */
+function renderStock(){
+  var c=document.getElementById('view-stock');
+  
+  var jobs={};
+  fgns.forEach(function(f){
+    var k=f.jobNo;
+    if(!jobs[k])jobs[k]={jobNo:k,desc:f.description,customer:f.customer||'',fgns:[],totalQty:0,confirmedQty:0};
+    jobs[k].fgns.push(f);
+    var qty=Number(f.qty)||0;
+    jobs[k].totalQty+=qty;
+    if(f.status==='qc_pass'||f.status==='received')jobs[k].confirmedQty+=qty;
+  });
+
+  var jobList=Object.values(jobs);
+  if(!jobList.length){
+    c.innerHTML='<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-chart-bar"></i></div><div class="empty-title">No stock data yet</div><div class="empty-sub">Create FGN records to see job order stock summary here.</div></div>';
+    return;
+  }
+
+  var html='<div class="section-title">Job Order Stock Summary</div>';
+  jobList.forEach(function(j){
+    var pct=j.totalQty>0?Math.round((j.confirmedQty/j.totalQty)*100):0;
+    var pending=j.fgns.filter(function(f){return f.status==='pending'}).length;
+    var flagged=j.fgns.filter(function(f){return f.status==='qc_flag'}).length;
+    var received=j.fgns.filter(function(f){return f.status==='received'}).length;
+    html+='<div class="job-card">';
+    html+='<div class="job-card-head"><div><div class="job-no">'+j.jobNo+'</div><div class="job-desc">'+j.desc+(j.customer?' · '+j.customer:'')+'</div></div>';
+    html+='<span style="font-size:12px;font-family:var(--mono);color:var(--muted)">'+j.fgns.length+' FGN</span></div>';
+    html+='<div class="stock-bar-wrap"><div class="stock-bar-labels"><span>FGN Out</span><span style="color:var(--accent)">'+pct+'%</span></div><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:'+pct+'%"></div></div></div>';
+    html+='<div class="stock-stats">';
+    html+='<div class="stock-stat"><div class="stock-stat-val" style="color:var(--accent)">'+j.totalQty+'</div><div class="stock-stat-lbl">Total FGN Qty</div></div>';
+    html+='<div class="stock-stat"><div class="stock-stat-val" style="color:var(--green)">'+j.confirmedQty+'</div><div class="stock-stat-lbl">QC Pass+Rcvd</div></div>';
+    html+='<div class="stock-stat"><div class="stock-stat-val" style="color:'+(flagged>0?'var(--red)':'var(--muted)')+'">'+flagged+'</div><div class="stock-stat-lbl">Flagged</div></div>';
+    html+='</div>';
+    
+    html+='<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">';
+    j.fgns.forEach(function(f){
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="showDetail(\''+f.id+'\')">';
+      html+='<span style="font-family:var(--mono);font-size:12px;color:var(--blue)">'+f.id+'</span>';
+      html+='<span style="font-family:var(--mono);font-size:12px">'+f.qty+' pcs</span>';
+      html+=statusBadge(f.status);
+      html+='</div>';
+    });
+    html+='</div>';
+    html+='</div>';
+  });
+  c.innerHTML=html;
+}
+
+/* ══ NEW FGN FORM ══ */
+function resetFGNForm(){
+  ['f-jobno','f-jobtype','f-lotno','f-customer','f-desc','f-color','f-qty','f-marking','f-snfrom','f-snto','f-boxno','f-remarks'].forEach(function(id){
+    var el=document.getElementById(id);if(el){el.value='';el.classList.remove('filled')}
+  });
+  document.getElementById('scan-status').textContent='';
+  qcResult=null;
+}
+function setField(id,val){var el=document.getElementById(id);if(el&&val){el.value=val;el.classList.add('filled')}}
+function submitFGN(){
+  var jobNo=document.getElementById('f-jobno').value.trim();
+  var jobType=document.getElementById('f-jobtype').value;
+  var desc=document.getElementById('f-desc').value.trim();
+  var qty=document.getElementById('f-qty').value.trim();
+  if(!jobNo){toast('Job Order No is required.','e');document.getElementById('f-jobno').focus();return}
+  if(!jobType){toast('Job Type is required.','e');return}
+  if(!desc){toast('Description is required.','e');document.getElementById('f-desc').focus();return}
+  if(!qty||isNaN(qty)||Number(qty)<=0){toast('Qty must be greater than 0.','e');document.getElementById('f-qty').focus();return}
+  var now=new Date().toISOString();
+  var fgn={
+    id:genFGN(),
+    jobNo:jobNo,
+    jobType:jobType,
+    lotNo:document.getElementById('f-lotno').value.trim(),
+    customer:document.getElementById('f-customer').value.trim(),
+    description:desc,
+    color:document.getElementById('f-color').value.trim(),
+    qty:Number(qty),
+    marking:document.getElementById('f-marking').value.trim(),
+    snFrom:document.getElementById('f-snfrom').value.trim(),
+    snTo:document.getElementById('f-snto').value.trim(),
+    boxNo:document.getElementById('f-boxno').value.trim(),
+    remarks:document.getElementById('f-remarks').value.trim(),
+    status:'pending',
+    createdBy:currentUser.displayName,
+    createdAt:now,
+    updatedAt:now,
+    qcBy:'',qcAt:'',qcRemarks:'',
+    receivedBy:'',receivedAt:''
+  };
+  fgns.unshift(fgn);
+  autoSave();
+  toast(fgn.id+' created successfully.','s');
+  resetFGNForm();
+  showApp();
+  switchTab('list');listFilter='pending';renderList();
+}
+
+/* ══ QR SCANNER ══ */
+function startQR(target){
+  qrTarget=target;
+  document.getElementById('qr-title').textContent=target==='carton'?'Scan Carton QR':'Scan Jobsheet QR';
+  document.getElementById('qr-overlay').classList.add('open');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('Camera not available on this device.','e');
+    closeQR();return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})
+    .then(function(stream){
+      qrStream=stream;
+      var video=document.getElementById('qr-video');
+      video.srcObject=stream;
+      video.play();
+      startQRDecode(video);
+    })
+    .catch(function(err){
+      toast('Camera access denied. Use manual entry.','w');
+      closeQR();
+    });
+}
+function startQRDecode(video){
+  if(!window.BarcodeDetector){
+    setTimeout(function(){
+      if(document.getElementById('qr-overlay').classList.contains('open')){
+        toast('QR auto-detect not supported. Enter manually.','w');
+        closeQR();
+        manualQREntry();
+      }
+    },2000);
+    return;
+  }
+  var detector=new BarcodeDetector({formats:['qr_code']});
+  qrScanInterval=setInterval(async function(){
+    if(video.readyState!==video.HAVE_ENOUGH_DATA)return;
+    try{
+      var barcodes=await detector.detect(video);
+      if(barcodes.length>0){
+        var raw=barcodes[0].rawValue;
+        clearInterval(qrScanInterval);
+        closeQR();
+        parseQR(raw,qrTarget);
+      }
+    }catch(e){}
+  },300);
+}
+function closeQR(){
+  document.getElementById('qr-overlay').classList.remove('open');
+  if(qrStream){qrStream.getTracks().forEach(function(t){t.stop()});qrStream=null}
+  if(qrScanInterval){clearInterval(qrScanInterval);qrScanInterval=null}
+}
+function manualQREntry(){
+  closeQR();
+  var raw=prompt(qrTarget==='carton'?'Enter carton QR text (WJ-001/B-001/SN-00001/SN-00100):':'Enter jobsheet QR text (JobNo/Customer/Desc/Color/Marking/SNFrom/SNTo/LotNo):');
+  if(raw)parseQR(raw.trim(),qrTarget);
+}
+function parseQR(raw,target){
+  var parts=raw.split('/');
+  var filled=[];
+  if(parts.length>=4&&target==='carton'){
+    setField('f-jobno',parts[0]);filled.push('Job No');
+    setField('f-boxno',parts[1]);filled.push('Box No');
+    setField('f-snfrom',parts[2]);filled.push('S/N From');
+    setField('f-snto',parts[3]);filled.push('S/N To');
+    document.getElementById('scan-status').textContent='✓ Carton QR: '+filled.join(', ')+' filled';
+    toast('Carton QR scanned — '+filled.length+' fields filled.','s');
+  } else if(parts.length>=7&&target==='jobsheet'){
+    setField('f-jobno',parts[0]);filled.push('Job No');
+    setField('f-customer',parts[1]);filled.push('Customer');
+    setField('f-desc',parts[2]);filled.push('Description');
+    setField('f-color',parts[3]);filled.push('Color');
+    setField('f-marking',parts[4]);filled.push('Marking');
+    setField('f-snfrom',parts[5]);filled.push('S/N From');
+    setField('f-snto',parts[6]);filled.push('S/N To');
+    if(parts[7]){setField('f-lotno',parts[7]);filled.push('Lot No')}
+    document.getElementById('scan-status').textContent='✓ Jobsheet QR: '+filled.length+' fields filled';
+    toast('Jobsheet QR scanned — '+filled.length+' fields filled.','s');
+  } else if(parts.length===1&&parts[0].length>2){
+    setField('f-jobno',parts[0]);
+    document.getElementById('scan-status').textContent='✓ Job No filled from QR';
+    toast('Job No filled.','s');
+  } else {
+    toast('QR format not recognised. Check the code.','w');
+  }
+}
+
+/* ══ PRINT ══ */
+function printDetail(){
+  var r=findFGN(document.getElementById('detail-fgn-id').textContent);
+  if(!r)return;
+  var w=window.open('','_blank','width=800,height=600');
+  if(!w){toast('Popup blocked.','e');return}
+  w.document.write('<!DOCTYPE html><html><head><title>'+r.id+'</title>'+
+    '<style>body{font-family:monospace;padding:20px;font-size:12px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px 8px;font-size:11px}h2{font-size:14px;margin-bottom:8px}.label{color:#666;font-size:10px}</style></head><body>'+
+    '<h2>FINISHED GOODS TRANSFER NOTE — '+r.id+'</h2>'+
+    '<table>'+
+    '<tr><th class="label">FGN No</th><td>'+r.id+'</td><th class="label">Status</th><td>'+statusLabel(r.status)+'</td></tr>'+
+    '<tr><th class="label">Job Order</th><td>'+r.jobNo+'</td><th class="label">Job Type</th><td>'+r.jobType+'</td></tr>'+
+    '<tr><th class="label">Customer</th><td>'+r.customer+'</td><th class="label">Lot No</th><td>'+r.lotNo+'</td></tr>'+
+    '<tr><th class="label">Description</th><td colspan="3">'+r.description+'</td></tr>'+
+    '<tr><th class="label">Color</th><td>'+r.color+'</td><th class="label">Qty</th><td>'+r.qty+'</td></tr>'+
+    '<tr><th class="label">Marking</th><td>'+r.marking+'</td><th class="label">Box No</th><td>'+r.boxNo+'</td></tr>'+
+    '<tr><th class="label">S/N From</th><td>'+r.snFrom+'</td><th class="label">S/N To</th><td>'+r.snTo+'</td></tr>'+
+    '<tr><th class="label">Remarks</th><td colspan="3">'+r.remarks+'</td></tr>'+
+    '<tr><th class="label">Created By</th><td>'+r.createdBy+'</td><th class="label">Date</th><td>'+fmtDT(r.createdAt)+'</td></tr>'+
+    (r.qcBy?'<tr><th class="label">QC By</th><td>'+r.qcBy+'</td><th class="label">QC Date</th><td>'+fmtDT(r.qcAt)+'</td></tr>':'')+
+    (r.receivedBy?'<tr><th class="label">Received By</th><td>'+r.receivedBy+'</td><th class="label">Recv Date</th><td>'+fmtDT(r.receivedAt)+'</td></tr>':'')+
+    '</table>'+
+    '<div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">'+
+    '<div style="border-top:1px solid #999;padding-top:6px;font-size:10px">Prepared By<br><br><br>______________________</div>'+
+    '<div style="border-top:1px solid #999;padding-top:6px;font-size:10px">QC Verified<br><br><br>______________________</div>'+
+    '<div style="border-top:1px solid #999;padding-top:6px;font-size:10px">Received By (WH)<br><br><br>______________________</div>'+
+    '</div>'+
+    '<script>setTimeout(function(){window.print()},400)<\/script></body></html>');
+  w.document.close();
+}
+
+/* ══ OFFLINE & SYNC ══ */
+var offlineQueue=false;
+var syncState='none';
+var autoInterval=null;
+var lastSyncAt=null;
+
+function markDirty(){offlineQueue=true;localStorage.setItem('fgn_dirty','1')}
+function markClean(){offlineQueue=false;localStorage.removeItem('fgn_dirty')}
+(function(){if(localStorage.getItem('fgn_dirty')==='1')offlineQueue=true})();
+
+window.addEventListener('online',function(){
+  document.getElementById('offline-banner').classList.remove('show');
+  if(offlineQueue&&sheetsUrl){toast('Back online — syncing…','i');setTimeout(function(){_push(true).then(function(){if(!offlineQueue)_pull(true)})},1000)}
+});
+window.addEventListener('offline',function(){
+  document.getElementById('offline-banner').classList.add('show');
+  setSyncState('err');
+});
+
+function setSyncState(s){
+  syncState=s;
+  var dot=document.getElementById('sync-dot');
+  if(!dot)return;
+  dot.className='sync-dot';
+  if(s==='ok')dot.classList.add('ok');
+  else if(s==='syncing')dot.classList.add('syncing');
+  else if(s==='err')dot.classList.add('err');
+}
+
+async function _push(silent){
+  if(!sheetsUrl)return;
+  setSyncState('syncing');
+  try {
+    var res=await fetch(sheetsUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'fgn_sync',data:fgns}),signal:AbortSignal.timeout(15000)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    var data=await res.json();
+    if(data.status==='ok'){markClean();lastSyncAt=new Date().toISOString();setSyncState('ok');if(!silent)toast('Pushed to Sheets.','s')}
+    else{markDirty();setSyncState('err');if(!silent)toast('Sync error.','e')}
+  }catch(e){markDirty();setSyncState('err');if(!silent)toast('Push failed — saved locally.','w')}
+}
+async function _pull(silent){
+  if(!sheetsUrl)return;
+  setSyncState('syncing');
+  try {
+    var res=await fetch(sheetsUrl+'?action=fgn_pull&t='+Date.now(),{signal:AbortSignal.timeout(15000)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    var data=await res.json();
+    if(data.fgns){
+      var merged={};
+      fgns.forEach(function(f){merged[f.id]={local:f,remote:null}});
+      data.fgns.forEach(function(f){if(merged[f.id])merged[f.id].remote=f;else merged[f.id]={local:null,remote:f}});
+      var arr=[];
+      for(var id in merged){
+        var m=merged[id];var chosen;
+        if(!m.local)chosen=m.remote;
+        else if(!m.remote)chosen=m.local;
+        else{var lt=m.local.updatedAt||'';var rt=m.remote.updatedAt||'';chosen=rt>lt?m.remote:m.local}
+        if(chosen)arr.push(chosen);
+      }
+      arr.sort(function(a,b){return(b.createdAt||'').localeCompare(a.createdAt||'')});
+      var mx=42000;
+      arr.forEach(function(f){var n=parseInt((f.id||'').replace(/\D/g,''));if(n>mx)mx=n});
+      fgnCounter=mx;
+      fgns=arr;save();
+      setSyncState('ok');lastSyncAt=new Date().toISOString();
+      renderCurrentTab();
+      if(!silent)toast('Synced from Sheets.','s');
+    }else{setSyncState('err');if(!silent)toast('No data.','w')}
+  }catch(e){setSyncState('err');if(!silent)toast('Pull failed.','e')}
+}
+function startAutoSync(){
+  if(autoInterval)clearInterval(autoInterval);
+  if(!sheetsUrl)return;
+  autoInterval=setInterval(function(){
+    if(offlineQueue)_push(true).then(function(){if(!offlineQueue)_pull(true)});
+    else _pull(true);
+  },30000);
+}
+function autoSave(){save();markDirty();_push(true)}
+function forcePush(){if(!sheetsUrl){toast('Set Sheets URL first.','e');return}_push(false)}
+function forcePull(){if(!sheetsUrl){toast('Set Sheets URL first.','e');return}_pull(false)}
+function saveSheetsUrl(){
+  sheetsUrl=document.getElementById('sheets-url-input').value.trim();
+  localStorage.setItem('fgn_sheets_url',sheetsUrl);
+  if(sheetsUrl){setSyncState('syncing');_pull(false);startAutoSync()}else setSyncState('none');
+  closeModal('m-settings');
+  toast(sheetsUrl?'URL saved.':'URL cleared.','s');
+}
+async function testSheetsConn(){
+  var url=document.getElementById('sheets-url-input').value.trim();
+  if(!url){toast('Enter URL first.','e');return}
+  toast('Testing…','i');
+  try {
+    var res=await fetch(url+'?action=fgn_pull&t='+Date.now(),{signal:AbortSignal.timeout(8000)});
+    if(!res.ok)throw new Error();
+    toast('Connected!','s');
+  }catch(e){toast('Connection failed.','e')}
+}
+
+/* ══ INIT ══ */
+(function(){
+  initTheme();
+  var saved=JSON.parse(sessionStorage.getItem('fgn_session')||'null');
+  if(saved&&saved.username){
+    var match=USERS.find(function(u){return u.username===saved.username});
+    if(match){currentUser=match;applyLogin();return}
+  }
+  showScreen('scr-login');
+  setTimeout(function(){document.getElementById('login-user').focus()},100);
+  ['login-user','login-pass'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+  });
+  if(localStorage.getItem('fgn_dirty')==='1'){
+    document.getElementById('offline-banner').classList.add('show');
+  }
+})();
+
+// Add this right before the closing </script> tag in index.html
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('Service Worker registered', reg.scope))
+      .catch(err => console.error('Service Worker failed', err));
+  });
+}
+
+
+</script>
+</body>
+</html>
